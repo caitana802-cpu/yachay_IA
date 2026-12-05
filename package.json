@@ -1,6 +1,6 @@
 {
-  "name": "yachay-fast",
-  "version": "1.0.0",
+  "name": "yachay-ia",
+  "version": "3.0.0",
   "main": "server.js",
   "type": "module",
   "scripts": {

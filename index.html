@@ -2,119 +2,351 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Yachay</title>
   <style>
     :root {
-      --primary: #2b2b2b;
       --bg: #ffffff;
+      --sidebar-bg: #f7f7f8;
       --text: #1a1a1a;
-      --border: #e0e0e0;
+      --muted: #6e6e80;
+      --border: #e5e5e5;
+      --user-bubble: #f0f0f2;
+      --accent: #1a1a1a;
+      --danger: #d90429;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
-      margin: 0;
-      display: flex;
-      justify-content: center;
       height: 100dvh;
+      display: flex;
+      overflow: hidden;
     }
-    .container {
-      width: 100%;
-      max-width: 640px;
+
+    /* Barra lateral de historial (estilo ChatGPT) */
+    .sidebar {
+      width: 260px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease;
+      z-index: 20;
+    }
+
+    .sidebar-header {
+      padding: 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-new-chat {
+      flex: 1;
+      padding: 9px 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text);
+    }
+
+    .btn-new-chat:hover { background: #ececef; }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-item:hover { background: #eaeaea; }
+    .history-item.active { background: #e2e2e6; font-weight: 500; }
+
+    .history-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .btn-del-chat {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 2px 4px;
+      font-size: 0.8rem;
+      opacity: 0.6;
+    }
+
+    .btn-del-chat:hover { color: var(--danger); opacity: 1; }
+
+    /* Área principal */
+    .main {
+      flex: 1;
       display: flex;
       flex-direction: column;
       height: 100%;
+      min-width: 0;
     }
+
+    header {
+      height: 54px;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .header-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      padding: 6px 11px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 0.8rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .pill-btn.active {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .menu-toggle {
+      display: none;
+    }
+
+    /* Mensajes */
     #messages {
       flex: 1;
       padding: 20px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 16px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
     }
+
     .msg {
-      padding: 10px 15px;
+      display: flex;
+      flex-direction: column;
+      max-width: 85%;
+    }
+
+    .msg.user { align-self: flex-end; }
+    .msg.assistant { align-self: flex-start; }
+
+    .bubble {
+      padding: 11px 15px;
       border-radius: 18px;
-      max-width: 82%;
-      line-height: 1.45;
+      line-height: 1.5;
+      font-size: 0.95rem;
       white-space: pre-wrap;
       word-break: break-word;
     }
-    .msg.user {
-      align-self: flex-end;
-      background: #f0f0f0;
+
+    .msg.user .bubble {
+      background: var(--user-bubble);
       border-bottom-right-radius: 4px;
     }
-    .msg.assistant {
-      align-self: flex-start;
+
+    .msg.assistant .bubble {
       background: transparent;
       padding-left: 0;
     }
+
+    .msg-img {
+      max-width: 220px;
+      max-height: 220px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+    }
+
+    .sources {
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-link {
+      font-size: 0.75rem;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-decoration: none;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-link:hover { color: var(--text); border-color: #aaa; }
+
+    .msg-actions {
+      margin-top: 4px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-mini {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-mini:hover { color: var(--text); }
+
+    .typing {
+      display: none;
+      font-size: 0.85rem;
+      color: var(--muted);
+      padding: 0 20px 8px;
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    /* Vista previa */
     .preview {
       display: none;
-      padding: 10px 20px;
-      background: #f9f9f9;
+      padding: 8px 16px;
+      border-top: 1px solid var(--border);
       align-items: center;
       gap: 10px;
-      border-top: 1px solid var(--border);
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
     }
+
     .preview img {
       width: 42px;
       height: 42px;
       border-radius: 6px;
       object-fit: cover;
     }
-    .input-area {
-      padding: 12px 15px;
-      display: flex;
-      gap: 8px;
-      align-items: center;
+
+    /* Barra inferior */
+    .input-wrapper {
       border-top: 1px solid var(--border);
+      padding: 12px 16px;
       background: var(--bg);
     }
+
+    .input-area {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
     .icon-btn {
       background: none;
       border: none;
       cursor: pointer;
-      padding: 6px;
+      padding: 7px;
+      border-radius: 50%;
+      color: #444;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #444;
-      border-radius: 50%;
     }
-    .icon-btn:hover { background: #f2f2f2; }
+
+    .icon-btn:hover { background: #f0f0f2; color: #000; }
+
     .icon-btn svg {
-      width: 22px;
-      height: 22px;
+      width: 21px;
+      height: 21px;
       stroke: currentColor;
       stroke-width: 1.6;
       fill: none;
       stroke-linecap: round;
       stroke-linejoin: round;
     }
+
     .icon-btn.recording svg {
-      stroke: #d90429;
+      stroke: var(--danger);
       fill: rgba(217, 4, 41, 0.12);
     }
+
     textarea {
       flex: 1;
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 10px 14px;
+      border-radius: 22px;
+      padding: 10px 15px;
       outline: none;
       resize: none;
       max-height: 110px;
+      height: 42px;
       font-family: inherit;
       font-size: 0.95rem;
+      line-height: 1.35;
     }
+
     textarea:focus { border-color: #999; }
+
     #send-btn {
-      background: var(--primary);
-      color: white;
+      background: var(--accent);
+      color: #fff;
       border: none;
       border-radius: 50%;
       width: 38px;
@@ -123,159 +355,374 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: bold;
       flex-shrink: 0;
     }
-    #send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    #send-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.3);
+      z-index: 15;
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open { transform: translateX(0); }
+      .overlay.open { display: block; }
+      .menu-toggle { display: flex; }
+    }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div id="messages">
-    <div class="msg assistant">Hola / Allillanchu / Kamisaraki</div>
-  </div>
+  <div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
 
-  <div class="preview" id="preview">
-    <img id="previewImg" src="" alt="Vista previa">
-    <span style="font-size: 0.85em; color: #555;">Imagen lista</span>
-    <button class="icon-btn" onclick="clearImage()" style="margin-left: auto;">✕</button>
-  </div>
+  <!-- Barra lateral de Historial -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <button class="btn-new-chat" onclick="nuevoChat()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        Nuevo chat
+      </button>
+    </div>
+    <div class="history-list" id="historyList"></div>
+  </aside>
 
-  <div class="input-area">
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
-    <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImage(event)">
+  <!-- Chat Principal -->
+  <main class="main">
+    <header>
+      <div class="header-left">
+        <button class="icon-btn menu-toggle" onclick="toggleSidebar()" title="Historial">
+          <svg viewBox="0 0 24 24"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+        </button>
+        <span class="header-title">Yachay</span>
+      </div>
+      <div class="header-controls">
+        <button class="pill-btn" id="btnTraductor" onclick="toggleTraductor()">Traductor</button>
+        <button class="pill-btn" id="btnVoz" onclick="toggleVoz()">Voz: OFF</button>
+      </div>
+    </header>
 
-    <button class="icon-btn" onclick="document.getElementById('cameraInput').click()" title="Cámara">
-      <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-    </button>
-    <button class="icon-btn" onclick="document.getElementById('galleryInput').click()" title="Carpeta / Imagen">
-      <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-    </button>
-    <button class="icon-btn" id="micBtn" onclick="toggleRecord()" title="Micrófono">
-      <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
-    </button>
+    <div id="messages"></div>
+    <div class="typing" id="typing">Escribiendo...</div>
 
-    <textarea id="userInput" placeholder="Escribe..." rows="1"></textarea>
-    <button id="send-btn" onclick="send()">↑</button>
-  </div>
-</div>
+    <div class="preview" id="preview">
+      <img id="previewImg" src="" alt="Vista previa">
+      <span style="font-size: 0.84rem; color: var(--muted);">Imagen lista</span>
+      <button class="icon-btn" onclick="clearImage()" style="margin-left: auto;">✕</button>
+    </div>
 
-<script>
-  let base64Image = null;
-  let base64Audio = null;
-  let history = [];
-  let mediaRecorder;
-  let audioChunks = [];
-  let isRecording = false;
+    <div class="input-wrapper">
+      <div class="input-area">
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display:none" onchange="handleImage(event)">
+        <input type="file" id="galleryInput" accept="image/*" style="display:none" onchange="handleImage(event)">
 
-  const userInput = document.getElementById('userInput');
-  const sendBtn = document.getElementById('send-btn');
+        <!-- Icono Cámara (contorno) -->
+        <button class="icon-btn" onclick="document.getElementById('cameraInput').click()" title="Tomar foto">
+          <svg viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </button>
 
-  userInput.addEventListener('keydown', e => {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault();
-      send();
-    }
-  });
+        <!-- Icono Carpeta para subir imagen (contorno) -->
+        <button class="icon-btn" onclick="document.getElementById('galleryInput').click()" title="Subir imagen">
+          <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        </button>
 
-  function handleImage(e) {
-    const file = e.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = evt => {
-      base64Image = evt.target.result;
-      document.getElementById('previewImg').src = base64Image;
-      document.getElementById('preview').style.display = 'flex';
-    };
-    reader.readAsDataURL(file);
-    e.target.value = '';
-  }
+        <!-- Icono Micrófono (contorno) -->
+        <button class="icon-btn" id="micBtn" onclick="toggleRecord()" title="Hablar">
+          <svg viewBox="0 0 24 24"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+        </button>
 
-  function clearImage() {
-    base64Image = null;
-    document.getElementById('preview').style.display = 'none';
-  }
+        <textarea id="userInput" placeholder="Escribe..." rows="1"></textarea>
 
-  async function toggleRecord() {
-    const micBtn = document.getElementById('micBtn');
-    if (!isRecording) {
-      try {
-        audioChunks = [];
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
-        mediaRecorder = new MediaRecorder(stream, { mimeType });
-        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
-        mediaRecorder.onstop = () => {
-          stream.getTracks().forEach(t => t.stop());
-          const audioBlob = new Blob(audioChunks, { type: mimeType });
-          const reader = new FileReader();
-          reader.onloadend = () => {
-            base64Audio = reader.result;
-            send();
-          };
-          reader.readAsDataURL(audioBlob);
-        };
-        mediaRecorder.start();
-        isRecording = true;
-        micBtn.classList.add('recording');
-      } catch {
-        alert('No se pudo acceder al micrófono.');
-      }
+        <button id="send-btn" onclick="send()" title="Enviar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'yachay_chats_v1';
+    let chats = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let chatActualId = null;
+
+    let base64Image = null;
+    let base64Audio = null;
+    let modoTraductor = false;
+    let vozAuto = false;
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let isRecording = false;
+
+    const messagesEl = document.getElementById('messages');
+    const historyListEl = document.getElementById('historyList');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('send-btn');
+    const typingEl = document.getElementById('typing');
+
+    // Inicialización
+    if (chats.length === 0) {
+      nuevoChat();
     } else {
-      mediaRecorder.stop();
-      isRecording = false;
-      micBtn.classList.remove('recording');
+      cargarChat(chats[0].id);
     }
-  }
 
-  function appendMessage(sender, text) {
-    const messages = document.getElementById('messages');
-    const msg = document.createElement('div');
-    msg.className = `msg ${sender}`;
-    msg.innerText = text;
-    messages.appendChild(msg);
-    messages.scrollTop = messages.scrollHeight;
-  }
+    function guardarChats() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chats));
+      renderizarHistorial();
+    }
 
-  async function send() {
-    const text = userInput.value.trim();
-    const imgToSend = base64Image;
-    const audioToSend = base64Audio;
+    function nuevoChat() {
+      const id = Date.now().toString();
+      const chat = {
+        id,
+        titulo: 'Nueva conversación',
+        mensajes: [
+          { role: 'model', text: 'Hola / Allillanchu / Kamisaraki' }
+        ]
+      };
+      chats.unshift(chat);
+      guardarChats();
+      cargarChat(id);
+      cerrarSidebarMovil();
+    }
 
-    if (!text && !imgToSend && !audioToSend) return;
-
-    appendMessage('user', text || (audioToSend ? 'Audio enviado' : 'Imagen enviada'));
-    userInput.value = '';
-    clearImage();
-    base64Audio = null;
-    sendBtn.disabled = true;
-
-    try {
-      const res = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          mensaje: text,
-          imagen: imgToSend,
-          audio: audioToSend,
-          historial: history
-        })
-      });
-      const data = await res.json();
-      if (data.respuesta) {
-        appendMessage('assistant', data.respuesta);
-        history.push({ role: 'user', text: text || 'Multimedia' });
-        history.push({ role: 'model', text: data.respuesta });
-      } else {
-        appendMessage('assistant', data.error || 'Error al responder.');
+    function cargarChat(id) {
+      chatActualId = id;
+      const chat = chats.find(c => c.id === id);
+      if (!chat) return;
+      messagesEl.innerHTML = '';
+      for (const m of chat.mensajes) {
+        renderizarMensaje(m.role === 'user' ? 'user' : 'assistant', m.text, m.imagen, m.fuentes);
       }
-    } catch {
-      appendMessage('assistant', 'Error de conexión.');
-    } finally {
-      sendBtn.disabled = false;
+      renderizarHistorial();
+      cerrarSidebarMovil();
     }
-  }
-</script>
+
+    function eliminarChat(e, id) {
+      e.stopPropagation();
+      chats = chats.filter(c => c.id !== id);
+      if (chats.length === 0) {
+        nuevoChat();
+      } else {
+        guardarChats();
+        if (chatActualId === id) cargarChat(chats[0].id);
+      }
+    }
+
+    function renderizarHistorial() {
+      historyListEl.innerHTML = '';
+      for (const c of chats) {
+        const div = document.createElement('div');
+        div.className = `history-item ${c.id === chatActualId ? 'active' : ''}`;
+        div.onclick = () => cargarChat(c.id);
+        div.innerHTML = `
+          <span class="history-title">${c.titulo}</span>
+          <button class="btn-del-chat" title="Eliminar" onclick="eliminarChat(event, '${c.id}')">✕</button>
+        `;
+        historyListEl.appendChild(div);
+      }
+    }
+
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('open');
+      document.getElementById('overlay').classList.toggle('open');
+    }
+
+    function cerrarSidebarMovil() {
+      document.getElementById('sidebar').classList.remove('open');
+      document.getElementById('overlay').classList.remove('open');
+    }
+
+    function toggleTraductor() {
+      modoTraductor = !modoTraductor;
+      document.getElementById('btnTraductor').classList.toggle('active', modoTraductor);
+      userInput.placeholder = modoTraductor ? 'Escribe o dicta para traducir...' : 'Escribe...';
+    }
+
+    function toggleVoz() {
+      vozAuto = !vozAuto;
+      const btn = document.getElementById('btnVoz');
+      btn.classList.toggle('active', vozAuto);
+      btn.textContent = vozAuto ? 'Voz: ON' : 'Voz: OFF';
+      if (!vozAuto && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
+
+    function hablar(texto) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(texto.replace(/[*#_`]/g, ''));
+      u.lang = 'es-PE';
+      window.speechSynthesis.speak(u);
+    }
+
+    userInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        send();
+      }
+    });
+
+    function handleImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = evt => {
+        base64Image = evt.target.result;
+        document.getElementById('previewImg').src = base64Image;
+        document.getElementById('preview').style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function clearImage() {
+      base64Image = null;
+      document.getElementById('preview').style.display = 'none';
+    }
+
+    async function toggleRecord() {
+      const micBtn = document.getElementById('micBtn');
+      if (!isRecording) {
+        try {
+          audioChunks = [];
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+          mediaRecorder = new MediaRecorder(stream, { mimeType });
+          mediaRecorder.ondataavailable = e => { if (e.data.size > 0) audioChunks.push(e.data); };
+          mediaRecorder.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            const blob = new Blob(audioChunks, { type: mimeType });
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              base64Audio = reader.result;
+              send();
+            };
+            reader.readAsDataURL(blob);
+          };
+          mediaRecorder.start();
+          isRecording = true;
+          micBtn.classList.add('recording');
+        } catch {
+          alert('No se pudo acceder al micrófono.');
+        }
+      } else {
+        mediaRecorder.stop();
+        isRecording = false;
+        micBtn.classList.remove('recording');
+      }
+    }
+
+    function renderizarMensaje(sender, text, img = null, fuentes = []) {
+      const div = document.createElement('div');
+      div.className = `msg ${sender}`;
+
+      if (img) {
+        const imgEl = document.createElement('img');
+        imgEl.src = img;
+        imgEl.className = 'msg-img';
+        div.appendChild(imgEl);
+      }
+
+      if (text) {
+        const bubble = document.createElement('div');
+        bubble.className = 'bubble';
+        bubble.innerText = text;
+        div.appendChild(bubble);
+      }
+
+      if (fuentes && fuentes.length > 0) {
+        const sBox = document.createElement('div');
+        sBox.className = 'sources';
+        for (const f of fuentes) {
+          const a = document.createElement('a');
+          a.className = 'source-link';
+          a.href = f.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = f.titulo;
+          sBox.appendChild(a);
+        }
+        div.appendChild(sBox);
+      }
+
+      if (sender === 'assistant' && text) {
+        const actions = document.createElement('div');
+        actions.className = 'msg-actions';
+        const btn = document.createElement('button');
+        btn.className = 'btn-mini';
+        btn.textContent = 'Escuchar';
+        btn.onclick = () => hablar(text);
+        actions.appendChild(btn);
+        div.appendChild(actions);
+      }
+
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    async function send() {
+      const text = userInput.value.trim();
+      const imgToSend = base64Image;
+      const audioToSend = base64Audio;
+
+      if (!text && !imgToSend && !audioToSend) return;
+
+      const chat = chats.find(c => c.id === chatActualId);
+      const textoVisible = text || (audioToSend ? 'Audio enviado' : 'Imagen enviada');
+
+      if (chat.titulo === 'Nueva conversación') {
+        chat.titulo = textoVisible.slice(0, 28);
+      }
+
+      renderizarMensaje('user', textoVisible, imgToSend);
+      chat.mensajes.push({ role: 'user', text: textoVisible });
+      guardarChats();
+
+      userInput.value = '';
+      clearImage();
+      base64Audio = null;
+      sendBtn.disabled = true;
+      typingEl.style.display = 'block';
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mensaje: text,
+            imagen: imgToSend,
+            audio: audioToSend,
+            historial: chat.mensajes.slice(0, -1),
+            modo: modoTraductor ? 'traductor' : 'chat'
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.respuesta) {
+          renderizarMensaje('assistant', data.respuesta, null, data.fuentes || []);
+          chat.mensajes.push({ role: 'model', text: data.respuesta, fuentes: data.fuentes || [] });
+          guardarChats();
+          if (vozAuto) hablar(data.respuesta);
+        } else {
+          renderizarMensaje('assistant', data.error || 'No se pudo procesar la solicitud.');
+        }
+      } catch {
+        renderizarMensaje('assistant', 'Error de conexión.');
+      } finally {
+        typingEl.style.display = 'none';
+        sendBtn.disabled = false;
+      }
+    }
+  </script>
 </body>
 </html>
