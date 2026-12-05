@@ -155,7 +155,7 @@ app.post('/api/chat', async (req, res) => {
     try {
       // Intento 1: Con documentos internos + búsqueda web verificable
       respuesta = await ai.models.generateContent({
-        model: 'gemini-2.5-flash',
+        model: 'gemini-3.8-flash',
         contents: contentsConDocs,
         config: {
           systemInstruction,
@@ -173,7 +173,7 @@ app.post('/api/chat', async (req, res) => {
       } catch (err2) {
         // Intento 3: Respaldo directo si los archivos expiraron
         respuesta = await ai.models.generateContent({
-          model: 'gemini-2.5-flash',
+          model: 'gemini-3.8-flash',
           contents: contentsSinDocs,
           config: {
             systemInstruction,
