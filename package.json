@@ -1,14 +1,19 @@
 {
-  "name": "asistente-ia-multimodal",
-  "version": "1.0.0",
+  "name": "yachay-quechua-aimara",
+  "version": "2.0.0",
+  "description": "Asistente multimodal con voz, cámara, razonamiento, fuentes verificables y documentos PDF en Quechua y Aimara",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "dependencies": {
-    "express": "^4.18.2",
+    "@google/genai": "latest",
     "cors": "^2.8.5",
-    "@google/generative-ai": "^0.24.0"
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2"
   }
 }

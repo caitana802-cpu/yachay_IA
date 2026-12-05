@@ -2,112 +2,636 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tu Asistente IA</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Yachay • Chat IA Quechua & Aimara</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    :root {
+      --primary: #9b2226;
+      --primary-dark: #671417;
+      --accent: #ca6702;
+      --bg: #f4f5f7;
+      --chat-bg: #ffffff;
+      --user-msg: #9b2226;
+      --bot-msg: #f1f3f5;
+      --text-dark: #212529;
+      --text-muted: #6c757d;
+      --border: #dee2e6;
+      --recording: #d90429;
     }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
-      background-color: #f7f7f5;
-      color: #1f1f1f;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-dark);
       display: flex;
       justify-content: center;
-      align-items: center;
-      height: 100vh;
+      height: 100dvh;
+      overflow: hidden;
     }
 
-    .chat-container {
+    .app-container {
       width: 100%;
-      max-width: 760px;
-      height: 92vh;
-      background: #ffffff;
-      border: 1px solid #e5e5e0;
-      border-radius: 16px;
+      max-width: 920px;
+      height: 100%;
+      background: var(--chat-bg);
       display: flex;
       flex-direction: column;
-      overflow: hidden;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
     }
 
-    .chat-header {
-      padding: 16px 24px;
-      border-bottom: 1px solid #e5e5e0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-weight: 600;
-      font-size: 1.05rem;
-    }
-
-    .voice-toggle {
-      background: #f0f0ec;
-      border: none;
-      padding: 6px 12px;
-      border-radius: 8px;
-      font-size: 0.85rem;
-      cursor: pointer;
-      color: #1f1f1f;
-    }
-
-    .voice-toggle.active {
-      background: #1f1f1f;
+    /* Encabezado */
+    header {
+      background-color: var(--primary);
       color: #ffffff;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--accent);
+      gap: 10px;
     }
 
+    .header-left h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .header-left small {
+      font-size: 0.75rem;
+      opacity: 0.9;
+      display: block;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-voice-toggle {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-voice-toggle.active {
+      background: var(--accent);
+      border-color: #fff;
+      font-weight: 600;
+    }
+
+    /* Barra de Modos */
+    .mode-bar {
+      display: flex;
+      background: #f8f9fa;
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      gap: 8px;
+    }
+
+    .mode-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-muted);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* Mensajes */
     .chat-messages {
       flex: 1;
-      padding: 24px;
+      padding: 18px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 16px;
+      background: #fafbfc;
     }
 
     .message {
-      max-width: 82%;
+      display: flex;
+      flex-direction: column;
+      max-width: 84%;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user { align-self: flex-end; }
+    .message.assistant { align-self: flex-start; }
+
+    .message-bubble {
       padding: 12px 16px;
-      border-radius: 12px;
-      line-height: 1.5;
-      font-size: 0.95rem;
-      white-space: pre-wrap;
+      border-radius: 16px;
+      line-height: 1.55;
+      font-size: 0.96rem;
+      word-break: break-word;
     }
 
-    .message.user {
-      align-self: flex-end;
-      background-color: #1f1f1f;
+    .message.user .message-bubble {
+      background-color: var(--user-msg);
       color: #ffffff;
+      border-bottom-right-radius: 4px;
     }
 
-    .message.bot {
-      align-self: flex-start;
-      background-color: #f0f0ec;
-      color: #1f1f1f;
+    .message.assistant .message-bubble {
+      background-color: var(--bot-msg);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
     }
 
-    .message img {
-      max-width: 220px;
-      border-radius: 8px;
-      margin-bottom: 8px;
-      display: block;
+    .message-img {
+      max-width: 240px;
+      max-height: 240px;
+      border-radius: 10px;
+      margin-bottom: 6px;
+      object-fit: cover;
+      border: 2px solid rgba(0, 0, 0, 0.08);
     }
 
-    .speak-btn {
-      margin-top: 8px;
-      background: transparent;
-      border: 1px solid #cfcfc9;
-      border-radius: 6px;
-      padding: 4px 8px;
-      font-size: 0.78rem;
+    .message-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 4px;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .message.user .message-meta { justify-content: flex-end; }
+
+    .btn-speak-msg {
+      background: none;
+      border: none;
+      color: var(--primary);
       cursor: pointer;
-      color: #333;
-      display: inline-block;
+      font-size: 0.78rem;
+      padding: 2px 6px;
+      border-radius: 6px;
     }
 
-    .preview-bar {
+    .btn-speak-msg:hover { background: #eceff1; }
+
+    /* Fuentes verificables */
+    .sources-box {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .source-link {
+      font-size: 0.74rem;
+      color: var(--primary);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 12px;
+      text-decoration: none;
+      max-width: 220px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .source-link:hover {
+      background: #fff3f3;
+      border-color: var(--primary);
+    }
+
+    .typing-indicator {
       display: none;
-      padding: 8px 24
+      align-self: flex-start;
+      background: var(--bot-msg);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 16px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Previsualización de imagen */
+    .preview-container {
+      display: none;
+      padding: 10px 18px;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      align-items: center;
+      gap: 12px;
+    }
+
+    .preview-wrapper { position: relative; display: inline-block; }
+
+    .preview-wrapper img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .btn-remove-img {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      background: var(--recording);
+      color: white;
+      border: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    /* Barra inferior */
+    .input-bar {
+      padding: 10px 14px;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .btn-icon {
+      background: none;
+      border: none;
+      padding: 9px;
+      cursor: pointer;
+      font-size: 1.28rem;
+      color: var(--text-muted);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .btn-icon:hover { background: #f1f3f5; color: var(--primary); }
+
+    .btn-icon.recording {
+      background: var(--recording);
+      color: #fff;
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    textarea {
+      flex: 1;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      resize: none;
+      max-height: 120px;
+      height: 42px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      outline: none;
+      line-height: 1.35;
+    }
+
+    textarea:focus { border-color: var(--primary); }
+
+    .btn-send {
+      background-color: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 42px;
+      height: 42px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .btn-send:hover { background-color: var(--primary-dark); }
+    .btn-send:disabled { background-color: #ced4da; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <header>
+      <div class="header-left">
+        <h1>Yachay • IA Quechua & Aimara</h1>
+        <small id="statusBadge">Conectando...</small>
+      </div>
+      <div class="header-actions">
+        <button class="btn-voice-toggle" id="btnAutoVoice" onclick="toggleVozAutomatica()">🔇 Voz: OFF</button>
+      </div>
+    </header>
+
+    <div class="mode-bar">
+      <button class="mode-btn active" id="modeChat" onclick="cambiarModo('chat')">💬 Conversación Libre</button>
+      <button class="mode-btn" id="modeTraductor" onclick="cambiarModo('traductor')">🔄 Traductor en Vivo</button>
+    </div>
+
+    <div class="chat-messages" id="chatMessages">
+      <div class="message assistant">
+        <div class="message-bubble">¡Kamisaraki! / ¡Allillanchu! 👋<br><br>
+        Puedes conversar conmigo sobre <strong>cualquier tema</strong> (con fuentes verificables), practicar <strong>Quechua Sureño y Aimara</strong> basados en tus documentos oficiales, enviarme <strong>audios 🎙️</strong> o mandarme <strong>fotos 📷</strong> para identificarlas y traducirlas al instante.</div>
+        <div class="message-meta"><span>Inicio</span></div>
+      </div>
+
+      <div class="typing-indicator" id="typingIndicator">Pensando y consultando fuentes...</div>
+    </div>
+
+    <!-- Vista previa de imagen -->
+    <div class="preview-container" id="previewContainer">
+      <div class="preview-wrapper">
+        <img id="previewImage" src="" alt="Vista previa">
+        <button class="btn-remove-img" onclick="cancelarImagen()">✕</button>
+      </div>
+      <span style="font-size: 0.85rem; color: var(--text-muted);">Imagen lista para analizar</span>
+    </div>
+
+    <!-- Inputs ocultos -->
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;" onchange="manejarSeleccionImagen(event)">
+    <input type="file" id="galleryInput" accept="image/*" style="display: none;" onchange="manejarSeleccionImagen(event)">
+
+    <!-- Barra de entrada -->
+    <div class="input-bar">
+      <button class="btn-icon" title="Tomar foto" onclick="document.getElementById('cameraInput').click()">📷</button>
+      <button class="btn-icon" title="Subir imagen" onclick="document.getElementById('galleryInput').click()">🖼️</button>
+      <button class="btn-icon" id="btnMic" title="Hablar por micrófono" onclick="toggleGrabacion()">🎙️</button>
+      <textarea id="textoMensaje" placeholder="Escribe, habla o envía una foto..." rows="1" onkeydown="manejarTecla(event)"></textarea>
+      <button class="btn-send" id="btnEnviar" onclick="enviarMensaje()" title="Enviar">➤</button>
+    </div>
+  </div>
+
+  <script>
+    const chatMessages = document.getElementById('chatMessages');
+    const textoMensaje = document.getElementById('textoMensaje');
+    const btnEnviar = document.getElementById('btnEnviar');
+    const btnMic = document.getElementById('btnMic');
+    const btnAutoVoice = document.getElementById('btnAutoVoice');
+    const typingIndicator = document.getElementById('typingIndicator');
+    const previewContainer = document.getElementById('previewContainer');
+    const previewImage = document.getElementById('previewImage');
+    const statusBadge = document.getElementById('statusBadge');
+
+    let imagenActualBase64 = null;
+    let historialChat = [];
+    let modoActual = 'chat';
+    let vozAutomatica = false;
+
+    // Variables de grabación de audio
+    let mediaRecorder = null;
+    let audioChunks = [];
+    let grabando = false;
+
+    // Consultar estado del servidor al abrir
+    fetch('/api/estado')
+      .then(r => r.json())
+      .then(data => {
+        statusBadge.textContent = data.documentosCargados > 0
+          ? `En línea • ${data.documentosCargados} PDF(s) + Búsqueda Web`
+          : 'En línea • IA + Búsqueda Web';
+      })
+      .catch(() => {
+        statusBadge.textContent = 'Listo para conversar';
+      });
+
+    textoMensaje.addEventListener('input', function() {
+      this.style.height = 'auto';
+      this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+    });
+
+    function cambiarModo(nuevoModo) {
+      modoActual = nuevoModo;
+      document.getElementById('modeChat').classList.toggle('active', nuevoModo === 'chat');
+      document.getElementById('modeTraductor').classList.toggle('active', nuevoModo === 'traductor');
+      textoMensaje.placeholder = nuevoModo === 'traductor'
+        ? 'Escribe o dicta algo para traducirlo a Quechua y Aimara...'
+        : 'Escribe, habla o envía una foto...';
+    }
+
+    function toggleVozAutomatica() {
+      vozAutomatica = !vozAutomatica;
+      btnAutoVoice.classList.toggle('active', vozAutomatica);
+      btnAutoVoice.textContent = vozAutomatica ? '🔊 Voz: ON' : '🔇 Voz: OFF';
+      if (!vozAutomatica && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    }
+
+    function hablarTexto(texto) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const limpio = texto.replace(/[*#_`]/g, '');
+      const utterance = new SpeechSynthesisUtterance(limpio);
+      utterance.lang = 'es-PE';
+      utterance.rate = 1.0;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function manejarTecla(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        enviarMensaje();
+      }
+    }
+
+    function manejarSeleccionImagen(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        imagenActualBase64 = e.target.result;
+        previewImage.src = imagenActualBase64;
+        previewContainer.style.display = 'flex';
+      };
+      reader.readAsDataURL(file);
+      event.target.value = '';
+    }
+
+    function cancelarImagen() {
+      imagenActualBase64 = null;
+      previewImage.src = '';
+      previewContainer.style.display = 'none';
+    }
+
+    async function toggleGrabacion() {
+      if (grabando) {
+        mediaRecorder.stop();
+        grabando = false;
+        btnMic.classList.remove('recording');
+        btnMic.textContent = '🎙️';
+        return;
+      }
+
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = MediaRecorder.isTypeSupported('audio/webm') ? 'audio/webm' : 'audio/mp4';
+        mediaRecorder = new MediaRecorder(stream, { mimeType });
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = e => {
+          if (e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+          stream.getTracks().forEach(track => track.stop());
+          const blob = new Blob(audioChunks, { type: mimeType });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            enviarMensaje(reader.result);
+          };
+          reader.readAsDataURL(blob);
+        };
+
+        mediaRecorder.start();
+        grabando = true;
+        btnMic.classList.add('recording');
+        btnMic.textContent = '⏹️';
+      } catch (err) {
+        alert('No se pudo acceder al micrófono. Verifica los permisos del navegador.');
+      }
+    }
+
+    function formatearTexto(texto) {
+      const escapado = texto
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+      return escapado
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function obtenerHoraActual() {
+      return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function scrollAlFinal() {
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function agregarMensaje(remitente, texto, imagenBase64 = null, fuentes = []) {
+      const div = document.createElement('div');
+      div.className = `message ${remitente}`;
+
+      let html = '';
+      if (imagenBase64) {
+        html += `<img src="${imagenBase64}" class="message-img" alt="Foto adjunta">`;
+      }
+      if (texto) {
+        html += `<div class="message-bubble">${formatearTexto(texto)}</div>`;
+      }
+
+      if (fuentes && fuentes.length > 0) {
+        html += `<div class="sources-box">`;
+        for (const f of fuentes) {
+          html += `<a class="source-link" href="${f.url}" target="_blank" rel="noopener noreferrer">🔗 ${f.titulo}</a>`;
+        }
+        html += `</div>`;
+      }
+
+      html += `<div class="message-meta"><span>${obtenerHoraActual()}</span>`;
+      if (remitente === 'assistant' && texto) {
+        html += `<button class="btn-speak-msg" title="Escuchar respuesta">🔊 Escuchar</button>`;
+      }
+      html += `</div>`;
+
+      div.innerHTML = html;
+
+      if (remitente === 'assistant' && texto) {
+        const btnSpeak = div.querySelector('.btn-speak-msg');
+        btnSpeak.addEventListener('click', () => hablarTexto(texto));
+      }
+
+      chatMessages.insertBefore(div, typingIndicator);
+      scrollAlFinal();
+    }
+
+    async function enviarMensaje(audioBase64 = null) {
+      const texto = textoMensaje.value.trim();
+      const imagen = imagenActualBase64;
+
+      if (!texto && !imagen && !audioBase64) return;
+
+      textoMensaje.value = '';
+      textoMensaje.style.height = '42px';
+      cancelarImagen();
+      btnEnviar.disabled = true;
+
+      const etiquetaUsuario = audioBase64
+        ? (texto ? `🎙️ [Audio] ${texto}` : '🎙️ Mensaje de voz enviado')
+        : texto;
+
+      agregarMensaje('user', etiquetaUsuario, imagen);
+
+      typingIndicator.style.display = 'block';
+      scrollAlFinal();
+
+      try {
+        const res = await fetch('/api/chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            mensaje: texto,
+            imagen,
+            audio: audioBase64,
+            historial: historialChat,
+            modo: modoActual
+          })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          agregarMensaje('assistant', data.respuesta, null, data.fuentes || []);
+          if (vozAutomatica) hablarTexto(data.respuesta);
+
+          historialChat.push({ role: 'user', text: etiquetaUsuario || 'Imagen enviada' });
+          historialChat.push({ role: 'model', text: data.respuesta });
+        } else {
+          agregarMensaje('assistant', `⚠️ ${data.error || 'Error al procesar la respuesta.'}`);
+        }
+      } catch (err) {
+        agregarMensaje('assistant', '⚠️ No se pudo conectar con el servidor.');
+      } finally {
+        typingIndicator.style.display = 'none';
+        btnEnviar.disabled = false;
+        scrollAlFinal();
+      }
+    }
+  </script>
+</body>
+</html>
