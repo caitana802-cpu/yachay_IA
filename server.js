@@ -1,6 +1,10 @@
-const express = require('express');
-const path = require('path');
-const Groq = require('groq-sdk');
+import express from 'express';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import Groq from 'groq-sdk';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 app.use(express.json());
@@ -16,17 +20,29 @@ app.get('/', (req, res) => {
 
 app.post(['/chat', '/api/chat'], async (req, res) => {
   try {
-    const { history = [], message } = req.body;
+    const { history = [] } = req.body;
+    const userMessage = req.body.message || req.body.prompt || req.body.text;
 
-    const formattedHistory = history.map(h => ({
-      role: h.role === 'model' ? 'assistant' : h.role,
-      content: h.parts ? h.parts[0].text : h.content
-    }));
+    if (!userMessage || typeof userMessage !== 'string') {
+      return res.status(400).json({ error: 'No se recibió ningún mensaje de texto.' });
+    }
+
+    const formattedHistory = Array.isArray(history)
+      ? history
+          .map(h => {
+            const text = h.parts && h.parts[0] ? h.parts[0].text : (h.content || h.text);
+            return {
+              role: h.role === 'model' ? 'assistant' : (h.role || 'user'),
+              content: typeof text === 'string' ? text : ''
+            };
+          })
+          .filter(h => h.content.trim() !== '')
+      : [];
 
     const messages = [
       { role: 'system', content: systemInstruction },
       ...formattedHistory,
-      { role: 'user', content: message }
+      { role: 'user', content: userMessage }
     ];
 
     const response = await groq.chat.completions.create({
